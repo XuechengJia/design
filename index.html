@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>智阅伴侣 · 移动端原型</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --primary: #3b82f6;
+      --primary-soft: #dbeafe;
+      --text-main: #111827;
+      --text-sub: #6b7280;
+      --card-bg: #ffffff;
+      --border-soft: #e5e7eb;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.app-header {
+      padding: 10px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .app-header-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-header-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .pill-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      padding: 6px;
+      border-radius: 999px;
+    }
+
+    .icon-btn:active {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 12px 76px;
+    }
+
+    /* 底部导航栏 */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(16px);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 0 10px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .nav-item button {
+      background: transparent;
+      border: none;
+      padding: 4px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      width: 100%;
+    }
+
+    .nav-icon {
+      font-size: 20px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .nav-item.active .nav-icon {
+      background: var(--primary-soft);
+    }
+
+    .nav-item.active span {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* 屏幕切换 */
+    .screen {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 卡片通用样式 */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      background: #eff6ff;
+    }
+
+    .tag-secondary {
+      border-color: #e5e7eb;
+      color: #4b5563;
+      background: #f9fafb;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-inner {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      width: 48%;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .btn-ghost {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: 1px solid transparent;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .chip.active {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1d4ed8;
+      font-weight: 500;
+    }
+
+    .chip.badge-soft {
+      background: #ecfdf5;
+      color: #16a34a;
+      border-color: #bbf7d0;
+    }
+
+    /* 输入区、表单 */
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 2px 6px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .section-subtitle {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .input {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 8px 12px;
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 1px #bfdbfe;
+    }
+
+    .pill-switch {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      gap: 2px;
+    }
+
+    .pill-switch span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .pill-switch span.active {
+      background: #0f172a;
+      color: #f9fafb;
+      font-weight: 500;
+    }
+
+    /* 阅读屏幕 */
+    .reading-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reading-text-card {
+      position: relative;
+    }
+
+    .reading-text {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #111827;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .reading-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .font-size-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 2px 6px;
+      background: #f3f4f6;
+      border: 1px solid var(--border-soft);
+    }
+
+    .font-size-controls button {
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    .assist-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .assist-hint {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* 导读侧栏 */
+    .guide-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .guide-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .guide-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .guide-item {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #f9fafb;
+      font-size: 12px;
+      margin-top: 2px;
+      border-left: 2px solid #bfdbfe;
+    }
+
+    .guide-item strong {
+      font-weight: 600;
+    }
+
+    /* 对话屏幕 */
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 120px);
+      max-height: 580px;
+      background: transparent;
+    }
+
+    .chat-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+    }
+
+    .chat-bubble-row {
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .chat-bubble-row.user {
+      justify-content: flex-end;
+    }
+
+    .chat-bubble {
+      max-width: 80%;
+      padding: 8px 10px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .chat-bubble.assistant {
+      background: #ffffff;
+      border-radius: 14px 14px 14px 4px;
+      color: #111827;
+    }
+
+    .chat-bubble.user {
+      background: #3b82f6;
+      border-radius: 14px 14px 4px 14px;
+      color: #fff;
+    }
+
+    .chat-meta {
+      font-size: 10px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 13px;
+      background: transparent;
+    }
+
+    .chat-quick-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .chat-quick {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      border: none;
+      color: #4b5563;
+    }
+
+    /* 成长档案屏幕 */
+    .stat-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .stat-main-num {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .stat-unit {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-left: 2px;
+    }
+
+    .stat-badge {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #16a34a;
+    }
+
+    .stat-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .stat-bar-inner {
+      height: 100%;
+      width: 72%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+    }
+
+    .timeline-list {
+      list-style: none;
+      padding: 0;
+      margin: 6px 0 0;
+      font-size: 12px;
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .timeline-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #3b82f6;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .timeline-content {
+      flex: 1;
+    }
+
+    .timeline-title {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .timeline-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    /* 模态层：导入书籍 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      justify-content: flex-end;
+      z-index: 30;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 20px 20px 0 0;
+      padding: 10px 16px 16px;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.25);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      display: flex;
+      justify-content: center;
+      position: relative;
+      padding-bottom: 6px;
+    }
+
+    .sheet-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sheet-close {
+      position: absolute;
+      right: 0;
+      border: none;
+      background: transparent;
+      font-size: 20px;
+      padding: 2px;
+    }
+
+    .import-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .import-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+    }
+
+    .import-icon {
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eff6ff;
+    }
+
+    .import-text-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .import-text-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .import-hint {
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* 小屏微调 */
+    @media (max-height: 640px) {
+      .reading-text {
+        max-height: 180px;
+      }
+      .chat-container {
+        height: calc(100vh - 110px);
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部栏 -->
+  <header class="app-header">
+    <div>
+      <div class="app-header-title">
+        📖 智阅伴侣
+        <span class="pill-badge">Beta · 人机共读</span>
+      </div>
+      <div class="app-header-sub">为深度阅读设计的智能伙伴</div>
+    </div>
+    <button class="icon-btn" aria-label="用户">
+      👤
+    </button>
+  </header>
+
+  <!-- 主内容 -->
+  <main>
+    <!-- 屏幕：书库 / 首页 -->
+    <section id="screen-library" class="screen active">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">我的书架</div>
+          <div class="section-subtitle">根据阅读行为动态生成导读与建议</div>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-open-import">
+          ＋ 导入书籍
+        </button>
+      </div>
+
+      <!-- 推荐的当前在读 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">《认知天性：让学习轻而易举的心理学规律》</div>
+            <div class="card-subtitle">智能推荐 · 适合「深度学习」训练</div>
+          </div>
+          <span class="tag">在读</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-inner"></div>
+        </div>
+        <div class="progress-label-row">
+          <span>已读约 48% · 本周坚持 4/5 天</span>
+          <span>预计剩余 1 小时 25 分</span>
+        </div>
+        <div class="assist-row" style="margin-top:10px;">
+          <button class="btn btn-primary btn-sm" data-open-reading>
+            继续智能导读
+          </button>
+          <button class="btn btn-outline btn-sm" data-open-chat>
+            针对本书提问
+          </button>
+        </div>
+      </div>
+
+      <!-- 其它书籍 -->
+      <div class="section-title-row" style="margin-top:14px;">
+        <div class="section-title">最近阅读</div>
+        <button class="btn-ghost">查看全部 &gt;</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">《机器学习：概率视角》</div>
+            <div class="card-subtitle">用于课程：统计学习方法进阶</div>
+          </div>
+          <span class="tag tag-secondary">偏难 · 建议配合导图</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-inner" style="width: 22%;"></div>
+        </div>
+        <div class="progress-label-row">
+          <span>起步阶段 · 最近 2 天未阅读</span>
+          <span>AI 推荐：每次 20 分钟碎片阅读</span>
+        </div>
+        <div class="chip-row" style="margin-top:6px;">
+          <div class="chip">📌 正在攻克：贝叶斯推断章节</div>
+          <div class="chip badge-soft">智能难度：4 / 5</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">《如何阅读一本书》</div>
+            <div class="card-subtitle">已完成 · 可生成知识地图</div>
+          </div>
+          <span class="tag">已读完</span>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar-inner" style="width:100%;"></div>
+        </div>
+        <div class="progress-label-row">
+          <span>共阅读 5.2 小时 · 3 次复习</span>
+          <button class="btn btn-outline btn-sm" data-open-stats>
+            查看成长档案
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 屏幕：智能导读 / 阅读 -->
+    <section id="screen-reading" class="screen">
+      <div class="reading-wrapper">
+        <div class="card reading-text-card">
+          <div class="reading-meta-row">
+            <span>第 3 章 · 深度加工与记忆保持</span>
+            <div class="font-size-controls">
+              <button type="button" id="btn-font-small">A-</button>
+              <span style="font-size:11px;color:var(--text-sub);">字号</span>
+              <button type="button" id="btn-font-big">A+</button>
+            </div>
+          </div>
+          <div id="readingText" class="reading-text">
+            <p>
+              在传统的阅读模式下，读者往往只是被动地接收文本信息。
+              当面对晦涩的专业概念或复杂的逻辑结构时，如果缺乏即时、有效的理解支持，
+              很容易在“不太懂但似乎也能往下读”的状态中继续，最终形成一种表层的“伪理解”。
+            </p>
+            <p>
+              为了打破这种困境，本书提出了“深度加工”的阅读原则：任何信息只有在被
+              联系到已有知识、与真实情境建立联结、并经过主动的思考和再表达之后，
+              才更有可能转化为稳定、可迁移的长期记忆。
+            </p>
+            <p>
+              因此，一种理想的阅读工具，不应只是帮助你“看得更快”，
+              而是要在恰当的时机向你抛出问题、生成类比、构建结构化导图，
+              让你在与文本持续对话的过程中，逐步搭建起属于自己的知识脚手架。
+            </p>
+          </div>
+          <div class="assist-row">
+            <div class="assist-hint">
+              当前段落理解度：<span style="color:#16a34a;">系统推测 76%</span>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-simplify">
+              🤔 有点难，帮我简化
+            </button>
+          </div>
+        </div>
+
+        <div class="card guide-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">动态导读 · 针对你当前的状态</div>
+              <div class="card-subtitle">根据你的提问和停留时间实时调整</div>
+            </div>
+            <span class="tag">自适应中…</span>
+          </div>
+
+          <div class="chip-row" id="guideTabs">
+            <button class="chip active" data-guide-tab="keypoints">关键提炼</button>
+            <button class="chip" data-guide-tab="structure">结构导图</button>
+            <button class="chip" data-guide-tab="links">知识串联</button>
+            <button class="chip" data-guide-tab="practice">应用练习</button>
+          </div>
+
+          <!-- 导读内容：关键提炼 -->
+          <div class="guide-content" id="guide-keypoints">
+            <div class="guide-item">
+              <strong>核心观点：</strong> 深度阅读的关键在于“加工”而非“浏览”——要主动把新信息
+              与已有经验、问题情境相联系，而不是只在脑中“路过”。
+            </div>
+            <div class="guide-item">
+              <strong>请自问：</strong> 如果要用一句话向同学解释“伪理解”，你会怎么说？
+              <span style="color:var(--text-sub);">（可以直接在下方对话框发给 AI，请它帮你打磨表述）</span>
+            </div>
+          </div>
+
+          <!-- 导读内容：结构导图 -->
+          <div class="guide-content" id="guide-structure" style="display:none;">
+            <div class="guide-item">
+              <strong>本段结构：</strong>
+              <br>1）指出问题：被动接收 → 伪理解
+              <br>2）提出原则：深度加工三要素
+              <br>3）引出工具：理想阅读工具应当如何协助
+            </div>
+            <div class="guide-item">
+              <strong>建议动作：</strong> 在脑中或纸上画出「问题 → 原因 → 解决方案」的三栏小表格，
+              每读完一节就填一次。
+            </div>
+          </div>
+
+          <!-- 导读内容：知识串联 -->
+          <div class="guide-content" id="guide-links" style="display:none;">
+            <div class="guide-item">
+              <strong>与其他书的关联：</strong> 这一节与《如何阅读一本书》中“分析阅读”阶段高度契合，
+              尤其是关于“找出关键句、用自己的语言重述作者观点”的技巧。
+            </div>
+            <div class="guide-item">
+              <strong>与你的目标的关联：</strong> 你近期在学「机器学习」，
+              将来需要阅读大量英文论文，深度加工能力会直接影响你理解算法假设和推导过程的效率。
+            </div>
+          </div>
+
+          <!-- 导读内容：应用练习 -->
+          <div class="guide-content" id="guide-practice" style="display:none;">
+            <div class="guide-item">
+              <strong>小练习（约 3 分钟）：</strong> 试着用 3 句话复述本段内容，
+              然后让 AI 帮你指出逻辑是否完整、有没有跳过关键环节。
+            </div>
+            <div class="guide-item">
+              <strong>迁移应用：</strong> 想一想：你最近在哪一门课的阅读中最容易产生“伪理解”？
+              可以把那本书导入「智阅伴侣」，开启同样的导读方式。
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 屏幕：AI 对话 -->
+    <section id="screen-chat" class="screen">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">针对当前书籍的深度对话</div>
+          <div class="section-subtitle">AI 只基于本书内容 + 相关知识图谱作答</div>
+        </div>
+        <div class="pill-switch">
+          <span class="active">本书范围</span>
+          <span>扩展检索</span>
+        </div>
+      </div>
+
+      <div class="chat-container">
+        <div class="chat-list" id="chatList">
+          <div class="chat-bubble-row">
+            <div>
+              <div class="chat-bubble assistant">
+                嗨，已经帮你锁定在《认知天性》第 3 章。你可以试试这样问我：
+                「为什么深度加工比反复阅读更有效？」或者「帮我用生活中的例子解释‘伪理解’」。
+              </div>
+              <div class="chat-meta">智阅伴侣 · 刚刚</div>
+            </div>
+          </div>
+
+          <div class="chat-bubble-row user">
+            <div>
+              <div class="chat-bubble user">
+                “伪理解”具体指什么？我感觉自己经常读完好像懂了，但考试时不会用。
+              </div>
+              <div class="chat-meta">你 · 1 分钟前</div>
+            </div>
+          </div>
+
+          <div class="chat-bubble-row">
+            <div>
+              <div class="chat-bubble assistant">
+                可以把“伪理解”理解为：<br>
+                <strong>能重复答案，却解释不了为什么。</strong><br><br>
+                在第 3 章里，作者提到很多学习者在阅读时只是跟着文字“走一遍”，
+                并没有把新信息和已有知识连接起来，也没有尝试用自己的语言重构逻辑。
+                这样得到的“理解”停留在表层，一旦离开原文或遇到新情境，就很难迁移应用。<br><br>
+                如果你愿意，可以用 2～3 句话描述一个你最近“以为懂了但不会用”的例子，
+                我来帮你一起拆解哪里停在了表层理解。
+              </div>
+              <div class="chat-meta">智阅伴侣 · 1 分钟前 · 基于第 3 章</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-quick-row">
+          <button class="chat-quick" data-quick="帮我用一个生活例子解释“伪理解”。">
+            生活例子解释
+          </button>
+          <button class="chat-quick" data-quick="帮我把这一段用大白话重写。">
+            大白话重写当前段落
+          </button>
+          <button class="chat-quick" data-quick="给我 3 个可以自测“是否真的理解”的问题。">
+            自测理解问题
+          </button>
+        </div>
+
+        <div class="chat-input-bar">
+          <input
+            type="text"
+            id="chatInput"
+            class="chat-input"
+            placeholder="向书提问：例如「请解释深度加工的三要素」"
+          />
+          <button class="icon-btn" id="btn-send-chat" aria-label="发送">
+            ➤
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 屏幕：成长档案 -->
+    <section id="screen-stats" class="screen">
+      <div class="section-title-row">
+        <div>
+          <div class="section-title">阅读力可视化 · 个人成长档案</div>
+          <div class="section-subtitle">仅展示本机模拟数据，可按项目自定义指标</div>
+        </div>
+        <button class="btn-ghost">设置目标</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">本周阅读概况</div>
+          <span class="stat-badge">+32% 较上周</span>
+        </div>
+        <div class="stat-row">
+          <div>
+            <div class="stat-main-num">4.6<span class="stat-unit"> 小时</span></div>
+            <div class="section-subtitle">深度阅读时长（停留 &amp; 互动）</div>
+          </div>
+          <div>
+            <div class="stat-main-num">3<span class="stat-unit"> 本</span></div>
+            <div class="section-subtitle">本周有阅读行为的书籍</div>
+          </div>
+        </div>
+        <div class="stat-bar">
+          <div class="stat-bar-inner"></div>
+        </div>
+        <div class="progress-label-row">
+          <span>专注度评分：<strong>82 / 100</strong></span>
+          <span>最长连续专注：38 分钟</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">理解深度雷达（示意）</div>
+            <div class="card-subtitle">综合提问质量、复述质量与跨章节联结情况生成</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:6px;">
+          <div style="flex:1;">
+            <div class="section-subtitle">专业教材</div>
+            <div class="stat-main-num">78<span class="stat-unit"> / 100</span></div>
+          </div>
+          <div style="flex:1;">
+            <div class="section-subtitle">科普读物</div>
+            <div class="stat-main-num">86<span class="stat-unit"> / 100</span></div>
+          </div>
+          <div style="flex:1;">
+            <div class="section-subtitle">英文原版</div>
+            <div class="stat-main-num">69<span class="stat-unit"> / 100</span></div>
+          </div>
+        </div>
+        <div class="chip-row" style="margin-top:8px;">
+          <span class="chip badge-soft">优势：善于提出澄清性问题</span>
+          <span class="chip">待强化：跨章节结构化总结</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">关键成长瞬间</div>
+            <div class="card-subtitle">每一次“恍然大悟”都被记录下来</div>
+          </div>
+          <button class="btn btn-outline btn-sm">导出学习报告</button>
+        </div>
+        <ul class="timeline-list">
+          <li class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">第一次完整复述“深度加工”原理</div>
+              <div class="timeline-meta">来源：《认知天性》第 3 章 · AI 评价：逻辑完整度 4.5 / 5</div>
+            </div>
+          </li>
+          <li class="timeline-item">
+            <div class="timeline-dot" style="background:#22c55e;"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">在《机器学习》一书中成功迁移该原理</div>
+              <div class="timeline-meta">你对“正则化”写下类比说明，AI 评价为「高质量类比」。</div>
+            </div>
+          </li>
+          <li class="timeline-item">
+            <div class="timeline-dot" style="background:#6366f1;"></div>
+            <div class="timeline-content">
+              <div class="timeline-title">连续 7 天保持深度阅读习惯</div>
+              <div class="timeline-meta">系统自动解锁「稳定读者」徽章。</div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-nav="library">
+      <button type="button">
+        <span class="nav-icon">📚</span>
+        <span>书架</span>
+      </button>
+    </div>
+    <div class="nav-item" data-nav="reading">
+      <button type="button">
+        <span class="nav-icon">🧭</span>
+        <span>智能导读</span>
+      </button>
+    </div>
+    <div class="nav-item" data-nav="chat">
+      <button type="button">
+        <span class="nav-icon">💬</span>
+        <span>对话</span>
+      </button>
+    </div>
+    <div class="nav-item" data-nav="stats">
+      <button type="button">
+        <span class="nav-icon">📊</span>
+        <span>成长</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 导入书籍模态 -->
+  <div class="modal-overlay" id="importModal">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <div class="sheet-title">导入书籍 · 选择方式</div>
+        <button class="sheet-close" id="btn-close-import" aria-label="关闭">×</button>
+      </div>
+      <div class="import-options">
+        <div class="import-option">
+          <div class="import-icon">📁</div>
+          <div>
+            <div class="import-text-title">上传本地文件（PDF / EPUB）</div>
+            <div class="import-text-sub">用于教材、论文等深度阅读材料</div>
+          </div>
+        </div>
+        <div class="import-option">
+          <div class="import-icon">🔗</div>
+          <div>
+            <div class="import-text-title">粘贴网页或在线书籍链接</div>
+            <div class="import-text-sub">自动抽取正文并构建章节结构</div>
+          </div>
+        </div>
+        <div class="import-option">
+          <div class="import-icon">📝</div>
+          <div>
+            <div class="import-text-title">手动创建阅读材料</div>
+            <div class="import-text-sub">适合课堂讲义、个人笔记等非标准文档</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-row" style="margin-top:10px;">
+        <input type="text" class="input" placeholder="可在此粘贴书名或链接（演示态，暂不真正上传）" />
+        <button class="btn btn-primary btn-sm">模拟导入</button>
+      </div>
+      <div class="import-hint">
+        本原型仅展示交互流程，不实际解析文件。可在用户测试时用口头说明后续能力。
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const screens = {
+      library: document.getElementById("screen-library"),
+      reading: document.getElementById("screen-reading"),
+      chat: document.getElementById("screen-chat"),
+      stats: document.getElementById("screen-stats"),
+    };
+
+    const navItems = document.querySelectorAll(".nav-item");
+
+    function switchScreen(key) {
+      Object.values(screens).forEach((el) => el.classList.remove("active"));
+      navItems.forEach((item) => item.classList.remove("active"));
+      if (screens[key]) {
+        screens[key].classList.add("active");
+      }
+      const activeNav = document.querySelector('.nav-item[data-nav="' + key + '"]');
+      if (activeNav) {
+        activeNav.classList.add("active");
+      }
+    }
+
+    navItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        const key = item.getAttribute("data-nav");
+        switchScreen(key);
+      });
+    });
+
+    // 从首页跳转到阅读 / 对话 / 成长
+    document.querySelectorAll("[data-open-reading]").forEach((btn) => {
+      btn.addEventListener("click", () => switchScreen("reading"));
+    });
+    document.querySelectorAll("[data-open-chat]").forEach((btn) => {
+      btn.addEventListener("click", () => switchScreen("chat"));
+    });
+    document.querySelectorAll("[data-open-stats]").forEach((btn) => {
+      btn.addEventListener("click", () => switchScreen("stats"));
+    });
+
+    // 导入书籍模态
+    const importModal = document.getElementById("importModal");
+    const btnOpenImport = document.getElementById("btn-open-import");
+    const btnCloseImport = document.getElementById("btn-close-import");
+
+    btnOpenImport.addEventListener("click", () => {
+      importModal.classList.add("active");
+    });
+    btnCloseImport.addEventListener("click", () => {
+      importModal.classList.remove("active");
+    });
+    importModal.addEventListener("click", (e) => {
+      if (e.target === importModal) {
+        importModal.classList.remove("active");
+      }
+    });
+
+    // 导读 tab 切换
+    const guideTabs = document.getElementById("guideTabs");
+    const guideContents = {
+      keypoints: document.getElementById("guide-keypoints"),
+      structure: document.getElementById("guide-structure"),
+      links: document.getElementById("guide-links"),
+      practice: document.getElementById("guide-practice"),
+    };
+
+    guideTabs.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        guideTabs.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        const key = chip.getAttribute("data-guide-tab");
+        Object.values(guideContents).forEach((el) => (el.style.display = "none"));
+        const target = guideContents[key];
+        if (target) {
+          target.style.display = "block";
+        }
+      });
+    });
+
+    // 字号调节（简单示意）
+    const readingText = document.getElementById("readingText");
+    let currentFontSize = 14;
+
+    function updateFontSize() {
+      readingText.style.fontSize = currentFontSize + "px";
+    }
+
+    document.getElementById("btn-font-small").addEventListener("click", () => {
+      currentFontSize = Math.max(12, currentFontSize - 1);
+      updateFontSize();
+    });
+    document.getElementById("btn-font-big").addEventListener("click", () => {
+      currentFontSize = Math.min(18, currentFontSize + 1);
+      updateFontSize();
+    });
+
+    // “有点难，帮我简化” → 自动生成一条对话消息
+    const btnSimplify = document.getElementById("btn-simplify");
+    const chatList = document.getElementById("chatList");
+
+    btnSimplify.addEventListener("click", () => {
+      switchScreen("chat");
+      appendUserMessage("这段讲“深度加工”和“伪理解”的内容有点抽象，能帮我用更大白话的方式解释吗？");
+      appendAssistantMessage(
+        "当然可以！\n\n你可以把现在的阅读想象成「刷短视频」和「认真做一道题」的区别：刷短视频只是在不断看新的画面，但不会真的去想背后的逻辑；而做题需要你停下来、思考、动手算，这就是“深度加工”。\n\n本书想说的是：如果我们读书只是一路往下看，觉得好像懂了，但没有停下来连接到自己的经历、举例子、总结规律，那就很容易形成“伪理解”——看着懂，一关书就还给作者了。"
+      );
+    });
+
+    function appendUserMessage(text) {
+      const row = document.createElement("div");
+      row.className = "chat-bubble-row user";
+      row.innerHTML =
+        '<div><div class="chat-bubble user"></div><div class="chat-meta">你 · 刚刚</div></div>';
+      row.querySelector(".chat-bubble").textContent = text;
+      chatList.appendChild(row);
+      chatList.scrollTop = chatList.scrollHeight;
+    }
+
+    function appendAssistantMessage(text) {
+      const row = document.createElement("div");
+      row.className = "chat-bubble-row";
+      row.innerHTML =
+        '<div><div class="chat-bubble assistant"></div><div class="chat-meta">智阅伴侣 · 基于当前段落</div></div>';
+      row.querySelector(".chat-bubble").innerText = text;
+      chatList.appendChild(row);
+      chatList.scrollTop = chatList.scrollHeight;
+    }
+
+    // 对话输入
+    const chatInput = document.getElementById("chatInput");
+    const btnSendChat = document.getElementById("btn-send-chat");
+
+    function handleSend() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendUserMessage(text);
+      chatInput.value = "";
+      // 原型：固定回复示意
+      appendAssistantMessage(
+        "收到你的问题（原型中使用示例回复）：\n\n在真实产品中，我会先从本书中定位与你问题最相关的段落，再结合你的阅读历史生成一段更贴近你背景的解释，甚至可以附上小练习，帮你检测是否真的理解。"
+      );
+    }
+
+    btnSendChat.addEventListener("click", handleSend);
+    chatInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    // 快捷提问按钮
+    document.querySelectorAll("[data-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const text = btn.getAttribute("data-quick") || "";
+        chatInput.value = text;
+        chatInput.focus();
+      });
+    });
+
+    // 初始字号
+    updateFontSize();
+  });
+</script>
+</body>
+</html>
